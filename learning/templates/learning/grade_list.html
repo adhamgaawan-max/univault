@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Grades{% endblock %}
+{% block content %}
+<h1 class="h3">Grades</h1>
+<table class="table table-sm bg-white"><thead><tr><th>Module</th><th>Assignment</th><th>Student</th><th>Mark</th><th>Status</th><th></th></tr></thead><tbody>
+{% for g, can_manage in rows %}<tr><td>{{ g.submission.assignment.module.code }}</td><td>{{ g.submission.assignment.title }}</td><td>{{ g.submission.student.username }}</td><td>{{ g.mark }}</td><td>{{ g.get_status_display }}</td>
+<td>{% if can_manage and g.status == 'provisional' %}<form method="post" action="{% url 'learning:grade_approve' g.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success">Approve</button></form>
+{% elif can_manage and g.status == 'approved' %}<form method="post" action="{% url 'learning:grade_release' g.pk %}">{% csrf_token %}<button class="btn btn-sm btn-success">Release</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6">No grades to show.</td></tr>{% endfor %}
+</tbody></table>
+{% if pending_changes %}<h2 class="h5">Mark changes waiting for approval</h2>
+<table class="table table-sm bg-white"><thead><tr><th>Student</th><th>Old</th><th>New</th><th>Reason</th><th>Requested by</th><th></th></tr></thead><tbody>
+{% for c in pending_changes %}<tr><td>{{ c.grade.submission.student.username }}</td><td>{{ c.old_mark }}</td><td>{{ c.new_mark }}</td><td>{{ c.reason }}</td><td>{{ c.requested_by.username }}</td>
+<td><form method="post" action="{% url 'learning:grade_change_decide' c.pk %}" class="d-flex gap-1">{% csrf_token %}<button name="decision" value="approve" class="btn btn-sm btn-outline-success">Approve</button><button name="decision" value="reject" class="btn btn-sm btn-outline-danger">Reject</button></form></td></tr>{% endfor %}
+</tbody></table>{% endif %}
+{% endblock %}

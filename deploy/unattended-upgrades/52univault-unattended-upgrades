@@ -1,0 +1,25 @@
+// =============================================================================
+// UniVault - local unattended-upgrades options (overrides the Ubuntu defaults)
+//
+// Goes on the server as:  /etc/apt/apt.conf.d/52univault-unattended-upgrades
+//   (root:root, 644). Files are read in name order, so 52-... is read after
+//   Ubuntu's 50unattended-upgrades and its values win. Ubuntu's own file is
+//   left untouched, so package updates never conflict with your edits.
+// Implements: SR-18 (automatic security updates).
+// =============================================================================
+
+// Remove old kernels and unused dependencies so /boot does not fill up.
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-New-Unused-Dependencies "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+
+// Kernel and libc updates need a reboot to take effect. Automatic reboot is
+// OFF because this VM is only switched on while you work on it; instead,
+// when you log in and see "*** System restart required ***", run:
+//   sudo reboot
+// To reboot automatically at night instead, change to "true":
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::Automatic-Reboot-Time "03:30";
+
+// Write a summary to syslog as well.
+Unattended-Upgrade::SyslogEnable "true";

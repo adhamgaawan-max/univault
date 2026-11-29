@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Pending privileged roles{% endblock %}
+{% block content %}
+<h1 class="h3">Privileged roles waiting for approval</h1>
+<p class="text-muted">Privileged roles (System Administrator, Security &amp; Compliance Officer, Registry Staff, Academic Manager) only take effect after a second person approves them. You cannot approve a role for yourself or one you requested.</p>
+<table class="table table-sm bg-white"><thead><tr><th>User</th><th>Role</th><th>Scope</th><th>Requested by</th><th>Requested at</th><th></th></tr></thead><tbody>
+{% for role in pending %}<tr><td>{{ role.user }}</td><td>{{ role.role.name }}</td><td>{{ role.get_scope_type_display }}</td><td>{{ role.granted_by.username|default:"" }}</td><td>{{ role.granted_at|date:"j M Y H:i" }}</td>
+<td><form method="post" action="{% url 'audit:decide_role' role.pk %}" class="d-flex gap-1">{% csrf_token %}<button name="decision" value="approve" class="btn btn-sm btn-outline-success">Approve</button><button name="decision" value="reject" class="btn btn-sm btn-outline-danger">Reject</button></form></td></tr>
+{% empty %}<tr><td colspan="6">Nothing waiting.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

@@ -1,0 +1,5 @@
+# UniVault deploy files - force Unix (LF) line endings.
+# These files are copied to an Ubuntu server. Windows (CRLF) line endings break
+# bash scripts ("/usr/bin/env: 'bash\r': No such file") and some config parsers,
+# so Git must never convert them to CRLF on a Windows checkout.
+* text=auto eol=lf

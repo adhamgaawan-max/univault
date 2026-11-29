@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Module catalogue{% endblock %}
+{% block content %}
+<h1 class="h3">Module catalogue</h1>
+<p class="text-muted">Public information about the modules Simpsons University offers.</p>
+<table class="table bg-white"><thead><tr><th>Code</th><th>Title</th><th>Programme</th><th>Credits</th></tr></thead><tbody>
+{% for m in modules %}<tr><td>{{ m.code }}</td><td>{{ m.title }}</td><td>{{ m.programme.title|default:"" }}</td><td>{{ m.credits }}</td></tr>{% empty %}<tr><td colspan="4">No modules yet.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

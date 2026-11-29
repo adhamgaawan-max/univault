@@ -1,0 +1,17 @@
+// =============================================================================
+// UniVault - turn on automatic daily security updates
+//
+// Goes on the server as:  /etc/apt/apt.conf.d/20auto-upgrades  (root:root, 644)
+//   (the same file is written by: sudo dpkg-reconfigure -plow unattended-upgrades
+//    and answering "Yes")
+// Implements: SR-18 (security patches are installed automatically).
+//
+// Which updates are installed is decided by /etc/apt/apt.conf.d/50unattended-upgrades
+// (Ubuntu default: only the "<release>-security" pockets, plus ESM if enabled).
+// Test with:  sudo unattended-upgrade --dry-run --debug
+// Logs:       /var/log/unattended-upgrades/
+// =============================================================================
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::Download-Upgradeable-Packages "1";
+APT::Periodic::AutocleanInterval "7";

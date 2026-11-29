@@ -1,0 +1,45 @@
+# =============================================================================
+# UniVault - database backup job (systemd service, started by the timer)
+#
+# Goes on the server as:  /etc/systemd/system/univault-backup.service
+#   (root:root, mode 644)
+# Started by:             /etc/systemd/system/univault-backup.timer (daily)
+# Manual run:             sudo systemctl start univault-backup.service
+# Check result:           systemctl status univault-backup.service
+#                         journalctl -u univault-backup.service
+# Implements: SR-23 (automated daily backups).
+# =============================================================================
+
+[Unit]
+Description=UniVault PostgreSQL backup (pg_dump)
+After=postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+# Runs as the database superuser's Linux account so pg_dump can log in with
+# "peer" authentication - no database password is stored anywhere.
+User=postgres
+Group=postgres
+ExecStart=/usr/local/sbin/univault-backup.sh
+
+# Creates /var/log/univault-backup (owned by postgres) for backup.log.
+LogsDirectory=univault-backup
+LogsDirectoryMode=0750
+UMask=0077
+
+# Be gentle with the small VM.
+Nice=10
+IOSchedulingClass=idle
+
+# Hardening: everything read-only except the backup directory and the log dir.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/backups/univault
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

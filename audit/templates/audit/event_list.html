@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1 class="h3">Audit log</h1>
+<form method="get" class="d-flex gap-2 mb-3"><input name="action" value="{{ action|default:'' }}" placeholder="Filter by action, e.g. login_failed" class="form-control w-auto"><button class="btn btn-secondary btn-sm">Filter</button></form>
+{% include "audit/_events.html" %}
+{% endblock %}

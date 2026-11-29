@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ thread.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'learning:module_detail' thread.module.pk %}">&larr; {{ thread.module.code }}</a></p>
+<h1 class="h3">{{ thread.title }}</h1>
+{% for p in posts %}<div class="card mb-2"><div class="card-body">
+  {% if p.is_deleted %}<p class="text-muted fst-italic mb-0">This post was removed by a moderator.</p>
+  {% else %}<div class="forum-body">{{ p.body|safe }}</div>{% endif %}
+  {% comment %} |safe only on text sanitised with nh3 when it was posted (SR-10); the CSP also blocks inline scripts. {% endcomment %}
+  <p class="small text-muted mb-0 mt-2">{{ p.author.get_full_name|default:p.author.username }} · {{ p.created_at|date:"j M Y H:i" }}
+  {% if can_moderate and not p.is_deleted %}<form method="post" action="{% url 'learning:post_delete' p.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-link btn-sm p-0 ms-2">Remove</button></form>{% endif %}</p>
+</div></div>{% endfor %}
+{% if can_post %}<h2 class="h5 mt-3">Reply</h2>{% include "includes/form.html" with button="Post reply" html_help=True %}{% endif %}
+{% endblock %}

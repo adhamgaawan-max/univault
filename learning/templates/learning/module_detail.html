@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ module.code }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ module }}</h1>
+<p>{{ module.description }}</p>
+<p class="small text-muted">Staff: {% for s in staff %}{{ s.user.get_full_name|default:s.user.username }} ({{ s.get_staff_role_display }}){% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</p>
+{% if manages %}<p><a class="btn btn-outline-secondary btn-sm" href="{% url 'learning:module_edit' module.pk %}">Edit module</a> <a class="btn btn-outline-secondary btn-sm" href="{% url 'learning:module_staff' module.pk %}">Assign staff</a></p>{% endif %}
+<div class="row g-4">
+<div class="col-md-6">
+  <h2 class="h5">Announcements</h2>
+  {% if teaches %}<p><a class="btn btn-sm btn-primary" href="{% url 'learning:announcement_create' module.pk %}">New announcement</a></p>{% endif %}
+  {% for a in announcements %}<div class="card mb-2"><div class="card-body"><h3 class="h6">{{ a.title }}</h3><div class="forum-body">{{ a.body|safe }}</div><p class="small text-muted mb-0">{{ a.created_at|date:"j M Y" }}</p></div></div>{% empty %}<p>No announcements.</p>{% endfor %}
+  {% comment %} |safe is only used on text already sanitised with nh3 on input (SR-10). {% endcomment %}
+  <h2 class="h5 mt-4">Materials</h2>
+  {% if teaches %}<p><a class="btn btn-sm btn-primary" href="{% url 'learning:material_upload' module.pk %}">Upload material</a></p>{% endif %}
+  <ul>{% for m in materials %}<li><a href="{% url 'learning:material_download' m.pk %}">{{ m.title }}</a> <span class="small text-muted">({{ m.original_name }})</span></li>{% empty %}<li>No materials.</li>{% endfor %}</ul>
+</div>
+<div class="col-md-6">
+  <h2 class="h5">Assignments</h2>
+  {% if teaches %}<p><a class="btn btn-sm btn-primary" href="{% url 'learning:assignment_create' module.pk %}">New assignment</a></p>{% endif %}
+  <ul>{% for a in assignments %}<li><a href="{% url 'learning:assignment_detail' a.pk %}">{{ a.title }}</a> <span class="small text-muted">due {{ a.due_at|date:"j M Y H:i" }}</span></li>{% empty %}<li>No assignments.</li>{% endfor %}</ul>
+  <h2 class="h5 mt-4">Discussion forum</h2>
+  <p><a class="btn btn-sm btn-outline-primary" href="{% url 'learning:thread_create' module.pk %}">New discussion</a></p>
+  <ul>{% for t in threads %}<li><a href="{% url 'learning:thread_detail' t.pk %}">{{ t.title }}</a></li>{% empty %}<li>No discussions.</li>{% endfor %}</ul>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}User lookup{% endblock %}
+{% block content %}
+<h1 class="h3">Find a user</h1>
+<form method="get" class="d-flex gap-2 mb-3"><input name="q" value="{{ q }}" placeholder="Username or university ID" class="form-control w-auto"><button class="btn btn-secondary btn-sm">Find</button></form>
+{% for u, privileged in results %}<div class="card mb-2"><div class="card-body">
+  <div class="d-flex gap-2 align-items-center flex-wrap">
+    <span class="me-auto">{{ u }} {% if not u.is_active %}<span class="badge bg-secondary">locked</span>{% endif %}{% if privileged %} <span class="badge bg-warning text-dark">privileged</span>{% endif %}</span>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'audit:export_personal_data' u.pk %}">Export personal data (JSON)</a>
+    {% if u.is_active %}<form method="post" action="{% url 'audit:lock_account' u.pk %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Lock account</button></form>
+    {% else %}<form method="post" action="{% url 'audit:unlock_account' u.pk %}">{% csrf_token %}<button class="btn btn-outline-success btn-sm">Unlock account</button></form>{% endif %}
+  </div>
+  {% if privileged %}<div class="d-flex gap-2 mt-2 flex-wrap">
+    <span class="small text-muted me-2">Privileged account recovery (Registry cannot do this):</span>
+    <form method="post" action="{% url 'audit:privileged_reset' u.pk 'reset_password' %}">{% csrf_token %}<label class="me-1 small"><input type="checkbox" name="id_checked" value="1"> ID checked</label><button class="btn btn-outline-secondary btn-sm">Reset password</button></form>
+    <form method="post" action="{% url 'audit:privileged_reset' u.pk 'reset_2fa' %}">{% csrf_token %}<label class="me-1 small"><input type="checkbox" name="id_checked" value="1"> ID checked</label><button class="btn btn-outline-secondary btn-sm">Reset 2FA</button></form>
+  </div>{% endif %}
+</div></div>{% empty %}{% if q %}<p>No matching user.</p>{% endif %}{% endfor %}
+{% endblock %}

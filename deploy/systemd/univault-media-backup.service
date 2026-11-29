@@ -1,0 +1,20 @@
+# =============================================================================
+# UniVault - uploaded files backup service (SR-23)
+# Goes on the server as: /etc/systemd/system/univault-media-backup.service
+# Runs /usr/local/sbin/univault-media-backup.sh as the univault user (owner of the uploads).
+# =============================================================================
+[Unit]
+Description=UniVault daily backup of uploaded files
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=univault
+Group=univault
+ExecStart=/usr/local/sbin/univault-media-backup.sh
+# Hardening: read-only system except the backup directory.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/backups/univault-media

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Security dashboard{% endblock %}
+{% block content %}
+<h1 class="h3">Security dashboard</h1>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted">Failed logins (24 h)</div><div class="fs-3">{{ failed_24h }}</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted">Account lockouts (24 h)</div><div class="fs-3">{{ lockouts_24h }}</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="text-muted">Access denied (24 h)</div><div class="fs-3">{{ denied_24h }}</div></div></div></div>
+</div>
+<div class="d-flex gap-2 mb-3">
+  <form method="post" action="{% url 'audit:verify' %}">{% csrf_token %}<button class="btn btn-primary">Verify audit log integrity</button></form>
+  <a class="btn btn-outline-secondary" href="{% url 'audit:event_list' %}">Full audit log</a>
+  <a class="btn btn-outline-secondary" href="{% url 'audit:user_lookup' %}">Find a user</a>
+  <a class="btn btn-outline-warning" href="{% url 'audit:pending_roles' %}">Pending privileged roles ({{ pending_count }})</a>
+</div>
+<h2 class="h5">Flagged IP addresses (20 or more failed logins in the last hour)</h2>
+<ul>{% for row in flagged_ips %}<li class="text-danger">{{ row.actor_ip }}: {{ row.n }} failures</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2 class="h5">Privileged role assignments</h2>
+{% include "audit/_events.html" with events=privileged_assignments %}
+<h2 class="h5">Recent access denials</h2>
+{% include "audit/_events.html" with events=recent_denials %}
+<h2 class="h5">Recent failed logins</h2>
+{% include "audit/_events.html" with events=recent_failures %}
+{% endblock %}

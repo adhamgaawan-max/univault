@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'learning:module_detail' module.pk %}">&larr; {{ module.code }}</a></p>
+<h1 class="h3">{{ assignment.title }}</h1>
+<p>{{ assignment.brief|linebreaksbr }}</p>
+<p class="text-muted">Due {{ assignment.due_at|date:"j M Y, H:i" }} · maximum mark {{ assignment.max_mark }}</p>
+{% if form %}
+  <h2 class="h5">Your submission</h2>
+  <p>Your deadline: {{ deadline|date:"j M Y, H:i" }}</p>
+  <form method="post" action="{% url 'learning:submit' assignment.pk %}" enctype="multipart/form-data" class="form-stack">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Submit</button></form>
+  <ul class="mt-3">{% for s in my_submissions %}<li><a href="{% url 'learning:submission_download' s.pk %}">{{ s.original_name }}</a> · {{ s.submitted_at|date:"j M Y H:i" }} · SHA-256 <code class="small">{{ s.sha256|truncatechars:17 }}</code></li>{% empty %}<li>Nothing submitted yet.</li>{% endfor %}</ul>
+{% endif %}
+{% if submissions %}
+  <h2 class="h5">Submissions</h2>
+  <table class="table table-sm bg-white"><thead><tr><th>Student</th><th>File</th><th>Submitted</th><th>Mark</th><th></th></tr></thead><tbody>
+  {% for s, g in submissions %}<tr><td>{{ s.student.username }}</td><td><a href="{% url 'learning:submission_download' s.pk %}">{{ s.original_name }}</a></td><td>{{ s.submitted_at|date:"j M H:i" }}</td>
+  <td>{% if g %}{{ g.mark }} ({{ g.get_status_display }}){% else %}-{% endif %}</td>
+  <td>{% if can_mark %}<a href="{% url 'learning:mark' s.pk %}">{% if g and g.status != 'provisional' %}Request change{% else %}Mark{% endif %}</a>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+{% endif %}
+{% endblock %}

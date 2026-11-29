@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+  <h1 class="h3 mb-3">Log in to UniVault</h1>
+  <div class="alert alert-warning legal-banner">Authorised users only. Unauthorised access to this system is an offence under the Computer Misuse Act 1990, and all activity is logged.</div>
+  <form method="post" class="form-stack">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary" type="submit">Continue</button>
+  </form>
+  <p class="text-muted small mt-3">Forgotten your password or lost your phone? Visit Registry with your university ID card.</p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Enter your code{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+  <h1 class="h3">Enter your 6-digit code</h1>
+  <p>Open your authenticator app and enter the current code for UniVault.</p>
+  {% include "includes/form.html" with button="Verify" %}
+</div></div>
+{% endblock %}

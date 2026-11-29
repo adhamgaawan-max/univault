@@ -1,0 +1,11 @@
+/* UniVault: plain styling on top of Bootstrap. No inline styles or scripts (Content Security Policy). */
+.form-stack p { margin-bottom: 1rem; }
+.form-stack label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.form-stack input:not([type=checkbox]), .form-stack select, .form-stack textarea {
+  display: block; width: 100%; padding: .375rem .75rem; border: 1px solid #ced4da; border-radius: .375rem; }
+.form-stack textarea { min-height: 8rem; }
+.form-stack .helptext { display: block; color: #6c757d; font-size: .875rem; }
+.form-stack .errorlist { color: #b02a37; list-style: none; padding: 0; margin: .25rem 0; }
+.legal-banner { font-size: .85rem; }
+.qr-code { width: 220px; height: 220px; }
+.forum-body p:last-child { margin-bottom: 0; }

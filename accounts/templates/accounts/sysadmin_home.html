@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Administration{% endblock %}
+{% block content %}
+<h1 class="h3">Administration</h1>
+<p><a class="btn btn-primary" href="{% url 'accounts:create_staff' %}">Create a staff account</a></p>
+<form method="get" class="form-stack mb-3">{{ form.as_p }}<button class="btn btn-secondary" type="submit">Find user</button></form>
+{% for u in results %}<p><a href="{% url 'accounts:manage_roles' u.pk %}">{{ u }}</a></p>{% empty %}{% if form.is_bound %}<p>No matching user.</p>{% endif %}{% endfor %}
+{% endblock %}

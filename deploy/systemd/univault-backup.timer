@@ -1,0 +1,25 @@
+# =============================================================================
+# UniVault - daily trigger for the database backup
+#
+# Goes on the server as:  /etc/systemd/system/univault-backup.timer
+#   (root:root, mode 644), then:
+#     sudo systemctl daemon-reload
+#     sudo systemctl enable --now univault-backup.timer
+#     systemctl list-timers univault-backup.timer
+# Implements: SR-23 (daily backups).
+#
+# Persistent=true matters on a student VM that is often STOPPED: if the VM was
+# off at 02:30, the missed backup runs shortly after the next boot.
+# =============================================================================
+
+[Unit]
+Description=Daily UniVault PostgreSQL backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+RandomizedDelaySec=10min
+Persistent=true
+Unit=univault-backup.service
+
+[Install]
+WantedBy=timers.target

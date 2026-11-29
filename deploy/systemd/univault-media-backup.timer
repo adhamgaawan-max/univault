@@ -1,0 +1,16 @@
+# =============================================================================
+# UniVault - daily timer for the uploaded files backup (SR-23)
+# Goes on the server as: /etc/systemd/system/univault-media-backup.timer
+# Enable with: sudo systemctl enable --now univault-media-backup.timer
+# =============================================================================
+[Unit]
+Description=Run the UniVault uploads backup daily
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+RandomizedDelaySec=15min
+# Run a missed backup at the next boot (the VM is stopped when not in use).
+Persistent=true
+
+[Install]
+WantedBy=timers.target

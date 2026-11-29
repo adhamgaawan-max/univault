@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1 class="h3">Welcome, {{ user.first_name|default:user.username }}</h1>
+<p class="text-muted">Your roles: {{ my_roles|join:", "|default:"none" }}</p>
+<div class="alert alert-secondary small">Previous login: {% if previous_login_at %}{{ previous_login_at|date:"j M Y, H:i" }} from {{ previous_login_ip|default:"unknown address" }}{% else %}this is your first login{% endif %}. If this was not you, contact the Security Team.</div>
+{% if modules %}<h2 class="h5">Your modules</h2>
+<div class="list-group mb-3">{% for m in modules %}<a class="list-group-item list-group-item-action" href="{% url 'learning:module_detail' m.pk %}">{{ m }}</a>{% endfor %}</div>{% endif %}
+{% if is_manager %}<p><a class="btn btn-outline-primary btn-sm" href="{% url 'learning:module_new' %}">Create a module</a></p>{% endif %}
+{% endblock %}

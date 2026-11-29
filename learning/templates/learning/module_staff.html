@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Staff for {{ module.code }}{% endblock %}
+{% block content %}
+<h1 class="h3">Staff for {{ module }}</h1>
+<ul>{% for s in staff %}<li>{{ s.user }} ({{ s.get_staff_role_display }})
+<form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="user" value="{{ s.user.pk }}"><button name="remove" value="1" class="btn btn-link btn-sm p-0 ms-2">Remove</button></form></li>{% empty %}<li>No staff assigned.</li>{% endfor %}</ul>
+<form method="post" class="d-flex gap-2">{% csrf_token %}
+  <select name="user" class="form-select w-auto">{% for t in teachers %}<option value="{{ t.pk }}">{{ t }}</option>{% endfor %}</select>
+  <select name="staff_role" class="form-select w-auto"><option value="lecturer">Lecturer</option><option value="ta">Teaching assistant</option><option value="librarian">Librarian</option></select>
+  <button class="btn btn-primary btn-sm">Assign</button>
+</form>
+{% endblock %}

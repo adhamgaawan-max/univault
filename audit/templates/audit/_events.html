@@ -1,0 +1,3 @@
+<table class="table table-sm bg-white small"><thead><tr><th>#</th><th>Time (UTC)</th><th>User</th><th>IP</th><th>Action</th><th>Outcome</th><th>Details</th></tr></thead><tbody>
+{% for e in events %}<tr><td>{{ e.id }}</td><td>{{ e.timestamp|date:"j M H:i:s" }}</td><td>{{ e.actor_label }}</td><td>{{ e.actor_ip|default:"" }}</td><td>{{ e.action }}</td><td>{{ e.outcome }}</td><td><code>{{ e.details }}</code></td></tr>
+{% empty %}<tr><td colspan="7">None</td></tr>{% endfor %}</tbody></table>

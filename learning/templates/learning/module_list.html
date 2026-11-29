@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Modules{% endblock %}
+{% block content %}
+<h1 class="h3">Modules</h1>
+<div class="list-group">{% for m in modules %}<a class="list-group-item list-group-item-action" href="{% url 'learning:module_detail' m.pk %}">{{ m }}</a>{% empty %}<p>You have no modules.</p>{% endfor %}</div>
+{% endblock %}

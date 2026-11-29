@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ target.username }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ target }}</h1>
+<p>Status: {% if target.is_active %}active{% else %}<strong>inactive</strong>{% endif %}</p>
+<h2 class="h5 mt-4">Account help (check the university ID card first)</h2>
+{% if privileged %}<div class="alert alert-warning">This is a privileged account. Password and 2FA resets must be done by the Security &amp; Compliance Officer.</div>{% endif %}
+<div class="d-flex gap-2 flex-wrap">
+  <form method="post" action="{% url 'accounts:registry_action' target.pk 'unlock' %}">{% csrf_token %}<label class="me-2"><input type="checkbox" name="id_checked" value="1"> ID checked</label><button class="btn btn-outline-primary btn-sm">Unlock account</button></form>
+  <form method="post" action="{% url 'accounts:registry_action' target.pk 'reset_password' %}">{% csrf_token %}<label class="me-2"><input type="checkbox" name="id_checked" value="1"> ID checked</label><button class="btn btn-outline-primary btn-sm">Reset password</button></form>
+  <form method="post" action="{% url 'accounts:registry_action' target.pk 'reset_2fa' %}">{% csrf_token %}<label class="me-2"><input type="checkbox" name="id_checked" value="1"> ID checked</label><button class="btn btn-outline-primary btn-sm">Reset 2FA</button></form>
+</div>
+<h2 class="h5 mt-4">Enrolments</h2>
+<ul>{% for e in enrolments %}<li>{{ e.module }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<form method="post" action="{% url 'accounts:enrol' target.pk %}" class="d-flex gap-2">{% csrf_token %}
+  <select name="module" class="form-select w-auto">{% for m in modules %}<option value="{{ m.pk }}">{{ m }}</option>{% endfor %}</select>
+  <button class="btn btn-secondary btn-sm">Enrol</button>
+</form>
+<h2 class="h5 mt-4">Grant a deadline extension</h2>
+<form method="post" action="{% url 'accounts:grant_extension' target.pk %}" class="form-stack">{% csrf_token %}
+  <p><label>Assignment</label><select name="assignment">{% for a in assignments %}<option value="{{ a.pk }}">{{ a.module.code }}: {{ a }} (due {{ a.due_at|date:"j M Y H:i" }})</option>{% endfor %}</select></p>
+  <p><label>New deadline</label><input type="datetime-local" name="new_due_at"></p>
+  <p><label>Reason</label><input type="text" name="reason" maxlength="255"></p>
+  <button class="btn btn-secondary btn-sm">Grant extension</button>
+</form>
+{% endblock %}

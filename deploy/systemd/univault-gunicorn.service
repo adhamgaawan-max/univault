@@ -1,0 +1,101 @@
+# =============================================================================
+# UniVault - Gunicorn application server (systemd service)
+#
+# Goes on the server as:  /etc/systemd/system/univault-gunicorn.service
+#   (root:root, mode 644), then:
+#     sudo systemctl daemon-reload
+#     sudo systemctl enable --now univault-gunicorn
+# Implements: least-privilege process isolation for the Django app (supports
+#   SR-15 secret handling via EnvironmentFile, and general OS hardening).
+#   Check the sandbox score for your report with:
+#     systemd-analyze security univault-gunicorn
+#
+# Requirements: "gunicorn" must be listed in requirements.txt (or installed
+# into /srv/univault/venv with pip).
+#
+# Why "Group=www-data"? Nginx runs as www-data and must be able to (a) connect
+# to the Gunicorn socket and (b) read uploaded files in protected_media for
+# X-Accel-Redirect. Running Gunicorn with primary group www-data makes the
+# socket and new uploads group-owned by www-data, while the runtime directory
+# (0750) and protected_media (2750) keep everybody else out. The secrets file
+# /etc/univault/univault.env (root:univault 640) is loaded by systemd. The univault
+# user can read it (it needs the secrets anyway), but Nginx (www-data) and other
+# users cannot.
+# =============================================================================
+
+[Unit]
+Description=UniVault Django application (Gunicorn)
+Documentation=https://docs.gunicorn.org/
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+# Gunicorn tells systemd when it is ready (sd_notify).
+Type=notify
+NotifyAccess=main
+
+User=univault
+Group=www-data
+
+# Creates /run/univault (owner univault:www-data, mode 0750) at start and
+# removes it at stop. The socket inside is /run/univault/gunicorn.sock.
+RuntimeDirectory=univault
+RuntimeDirectoryMode=0750
+
+WorkingDirectory=/srv/univault/app
+EnvironmentFile=/etc/univault/univault.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+# If the Django project uses a settings module other than the one set in
+# univault/wsgi.py, set it here, e.g.:
+# Environment=DJANGO_SETTINGS_MODULE=univault.settings
+
+ExecStart=/srv/univault/venv/bin/gunicorn \
+    --workers 3 \
+    --bind unix:/run/univault/gunicorn.sock \
+    --umask 0o007 \
+    --timeout 30 \
+    --access-logfile - \
+    --error-logfile - \
+    univault.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=5s
+
+# New files: owner rw, group r, others nothing.
+UMask=0027
+
+# --- Sandboxing / hardening (required) --------------------------------------
+NoNewPrivileges=yes
+# Whole file system read-only for this service, except the paths below.
+ProtectSystem=strict
+# /home, /root and /run/user are invisible.
+ProtectHome=yes
+# Private /tmp and /var/tmp (Django stores large uploads there temporarily).
+PrivateTmp=yes
+# The ONLY writable places: uploaded files and the socket directory.
+ReadWritePaths=/srv/univault/protected_media /run/univault
+
+# --- Extra hardening (safe for a normal Django/Gunicorn app) ---------------
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+# MemoryDenyWriteExecute=yes is NOT set: it can break Python libraries that
+# use cffi callbacks (e.g. parts of "cryptography").
+
+[Install]
+WantedBy=multi-user.target

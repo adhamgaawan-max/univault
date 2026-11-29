@@ -1,0 +1,56 @@
+# =============================================================================
+# UniVault - Fail2ban jails
+#
+# Goes on the server as:  /etc/fail2ban/jail.local   (root:root, mode 644)
+# Implements: SR-19 (SSH brute-force protection) and SR-21 / SR-03 (repeat
+#             offenders of the Nginx rate limits are banned at firewall level).
+#
+# PLACEHOLDER: replace ADMIN_IP below with your own public IP so that you are
+# never banned yourself (e.g. while running the rate-limit tests).
+#
+# Load order: jail.conf -> jail.d/*.conf -> jail.local -> jail.d/*.local,
+# so settings here override Ubuntu's /etc/fail2ban/jail.d/defaults-debian.conf.
+#
+# Check after starting:
+#   sudo fail2ban-client status
+#   sudo fail2ban-client status sshd
+#   sudo fail2ban-client status nginx-limit-req
+#
+# Note (Ubuntu 24.04): the very first fail2ban build in 24.04 failed to start
+# on Python 3.12 ("No module named 'asynchat'"). This is fixed in the updated
+# package in noble-updates, so run "sudo apt update && sudo apt full-upgrade"
+# before installing. If the service still fails, check: journalctl -u fail2ban
+# =============================================================================
+
+[DEFAULT]
+# Never ban localhost or the administrator.
+ignoreip = 127.0.0.1/8 ::1 ADMIN_IP
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+# Ban repeat offenders for longer each time (1h, 2h, 4h ... up to 1 week).
+bantime.increment = true
+bantime.maxtime   = 1w
+# banaction: the Ubuntu default (iptables-multiport, which uses the nftables
+# kernel backend on 24.04) is used. It works alongside UFW.
+
+[sshd]
+enabled  = true
+port     = ssh
+# Read sshd messages from the systemd journal (needs the python3-systemd
+# package; installed in DEPLOY.md step 5).
+backend  = systemd
+maxretry = 3
+bantime  = 1h
+
+[nginx-limit-req]
+# Uses Fail2ban's built-in filter /etc/fail2ban/filter.d/nginx-limit-req.conf,
+# which matches Nginx "limiting requests, excess: ... by zone ..." errors.
+enabled  = true
+port     = http,https
+backend  = auto
+logpath  = /var/log/nginx/univault.error.log
+# 10 rate-limit rejections within 5 minutes -> banned for 1 hour.
+findtime = 5m
+maxretry = 10
+bantime  = 1h

@@ -1,0 +1,11 @@
+# never commit secrets, local data or uploads
+.env
+*.env
+!deploy/*.env.example
+db.sqlite3
+protected_media/
+staticfiles/
+*.local.txt
+.venv/
+__pycache__/
+*.pyc
