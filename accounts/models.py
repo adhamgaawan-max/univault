@@ -55,7 +55,7 @@ class UserRole(models.Model):
                                    on_delete=models.PROTECT, related_name="+")
     granted_at = models.DateTimeField(default=timezone.now)
     expires_at = models.DateTimeField(null=True, blank=True)   # time-limited roles (e.g. external examiners)
-    # privileged roles need a Security approval first (two-person rule)
+    # SR-24: privileged roles need a Security approval first (two-person rule)
     approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                     on_delete=models.PROTECT, related_name="+")
     approved_at = models.DateTimeField(null=True, blank=True)
@@ -66,7 +66,7 @@ class UserRole(models.Model):
         return self.role.name in PRIVILEGED_ROLES
 
     def is_active(self):
-        if self.needs_approval and self.approved_at is None:
+        if self.needs_approval and self.approved_at is None:   # SR-24: not approved yet
             return False
         return self.expires_at is None or self.expires_at > timezone.now()
 

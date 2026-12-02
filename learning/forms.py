@@ -1,3 +1,5 @@
+# SR-09: all user input is validated by these forms, and the database is only reached through the ORM,
+# which sends input as query parameters (no SQL is ever built from user text).
 import nh3
 from django import forms
 

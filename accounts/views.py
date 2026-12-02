@@ -274,7 +274,7 @@ def create_staff(request):
 @role_required(r.SYSADMIN)
 def manage_roles(request, user_id):
     target = get_or_404(User, user_id)
-    if target == request.user:   # nobody can change their own roles (stops self-escalation)
+    if target == request.user:   # SR-24: nobody can change their own roles (no self-escalation)
         log_event(request, "self_role_change_refused", target, outcome="denied")
         messages.error(request, "You cannot change your own roles. Ask another System Administrator.")
         return redirect("accounts:sysadmin_home")

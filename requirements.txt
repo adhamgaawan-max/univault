@@ -1,3 +1,4 @@
+# SR-18: exact versions pinned; checked with pip-audit
 argon2-cffi==25.1.0
 argon2-cffi-bindings==26.2.0
 asgiref==3.13.0

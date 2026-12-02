@@ -119,7 +119,7 @@ def privileged_reset(request, user_id, action):
 
 @role_required(r.SECURITY)
 def pending_roles(request):
-    """Privileged roles waiting for a second person's approval."""
+    """SR-24: privileged roles waiting for a second person's approval."""
     pending = (UserRole.objects.filter(role__name__in=r.PRIVILEGED_ROLES, approved_at__isnull=True)
                .select_related("user", "role", "granted_by").order_by("granted_at"))
     return render(request, "audit/pending_roles.html", {"pending": pending})
@@ -129,7 +129,7 @@ def pending_roles(request):
 @require_POST
 def decide_role(request, role_id):
     role = get_or_404(UserRole, role_id, approved_at__isnull=True)
-    if request.user in (role.user, role.granted_by):
+    if request.user in (role.user, role.granted_by):   # SR-24: can't approve your own role or one you requested
         log_event(request, "role_approval_refused", role.user, outcome="denied", role=role.role.name)
         messages.error(request, "You cannot approve a role for yourself or one that you requested.")
         return redirect("audit:pending_roles")

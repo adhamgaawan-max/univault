@@ -43,7 +43,7 @@ class AuditEvent(models.Model):
             # advisory lock so two writers never get the same previous hash (it needs no UPDATE right)
             if connection.vendor == "postgresql":
                 with connection.cursor() as cur:
-                    cur.execute("SELECT pg_advisory_xact_lock(%s)", [AUDIT_LOCK_ID])
+                    cur.execute("SELECT pg_advisory_xact_lock(%s)", [AUDIT_LOCK_ID])   # SR-09: the only raw SQL, and the value is a parameter
             last = AuditEvent.objects.order_by("-id").only("row_hash").first()
             self.prev_hash = last.row_hash if last else GENESIS
             self.row_hash = self.compute_hash()
