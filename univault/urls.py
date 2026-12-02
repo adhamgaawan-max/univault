@@ -1,4 +1,4 @@
-"""UniVault URLs. The Django admin site is deliberately not installed, to keep the attack surface small."""
+"""UniVault URLs. Django's admin site isn't installed, to keep the attack surface small."""
 from django.urls import include, path
 
 from core import views as core_views

@@ -1,6 +1,6 @@
-"""End-to-end smoke test of UniVault's main flows and security controls, using Django's test client.
+"""Smoke test of UniVault's main security controls, using Django's test client.
 
-Run: .venv/Scripts/python smoke_test.py   (uses the seeded demo data and a throwaway copy of the database)
+Run: .venv/Scripts/python smoke_test.py   (works on a temporary copy of the database)
 """
 import base64
 import os
@@ -57,7 +57,7 @@ def code_for(username, step_offset=0):
 
 
 def login(username, offset=0):
-    """Logs in with password and 2FA. Stops the test if the login fails, so no check can pass by accident."""
+    """Logs in with password and 2FA, and stops the test if the login fails."""
     c = Client()
     r1 = c.post("/accounts/login/", {"username": username, "password": creds[username]})
     r2 = c.post("/accounts/2fa/verify/", {"token": code_for(username, offset)})
@@ -75,7 +75,7 @@ r = c.post("/accounts/2fa/verify/", {"token": "000000"})
 check("SR-02 wrong 2FA code is rejected", r.status_code == 200 and b"Invalid code" in r.content)
 r = c.post("/accounts/2fa/verify/", {"token": code_for("student1")})
 check("SR-02 a correct code straight after a wrong one is throttled", r.status_code == 200)
-time.sleep(4)   # the throttle delay doubles after each failure; wait it out like a real user
+time.sleep(4)   # the throttle delay doubles after each failure, so wait
 
 student, r1, r2 = login("student1", offset=1)
 check("SR-02 password + correct code logs in", r2.status_code == 302 and student.get("/").status_code == 200)
@@ -189,25 +189,25 @@ from django.contrib.auth.models import Group  # noqa: E402
 
 time.sleep(31)   # move to a fresh 30-second TOTP window so earlier codes cannot clash
 
-# H1: Registry cannot reset a privileged account; one person cannot reset both factors
+# SR-22: Registry cannot reset a privileged account; one person cannot reset both factors
 registry, *_ = login("registry")
 manager1 = User.objects.get(username="manager1")
 registry.post(f"/accounts/registry/users/{manager1.pk}/do/reset_password/", {"id_checked": "1"})
 manager1.refresh_from_db()
-check("H1 Registry cannot reset a privileged account's password", not manager1.must_change_password)
+check("SR-22 Registry cannot reset a privileged account's password", not manager1.must_change_password)
 s2 = User.objects.get(username="student2")
 registry.post(f"/accounts/registry/users/{s2.pk}/do/reset_password/", {"id_checked": "1"})
 registry.post(f"/accounts/registry/users/{s2.pk}/do/reset_2fa/", {"id_checked": "1"})
-check("H1 one Registry member cannot reset both password and 2FA of one account",
+check("SR-22 one Registry member cannot reset both password and 2FA of one account",
       EncryptedTOTPDevice.objects.filter(user=s2).exists())
 
-# H2: no self-escalation; privileged roles wait for a second person
+# SR-24: no self-escalation; privileged roles wait for a second person
 sysadmin, *_ = login("sysadmin")
 me = User.objects.get(username="sysadmin")
 manager_group = Group.objects.get(name="Academic Manager")
 sysadmin.post(f"/accounts/sysadmin/users/{me.pk}/roles/",
               {"role": manager_group.pk, "scope_type": "university"})
-check("H2 a System Administrator cannot give themselves a role",
+check("SR-24 a System Administrator cannot give themselves a role",
       not UserRole.objects.filter(user=me, role=manager_group).exists())
 ta = User.objects.get(username="ta1")
 sysadmin.post(f"/accounts/sysadmin/users/{ta.pk}/roles/", {"role": manager_group.pk, "scope_type": "university"})
@@ -215,24 +215,24 @@ pending = UserRole.objects.get(user=ta, role=manager_group)
 from core import roles as roles_mod  # noqa: E402
 
 ta = User.objects.get(username="ta1")
-check("H2 a new privileged role stays inactive until approved", not roles_mod.has_role(ta, "Academic Manager"))
+check("SR-24 a new privileged role stays inactive until approved", not roles_mod.has_role(ta, "Academic Manager"))
 security, *_ = login("security")
 security.post(f"/security/roles/{pending.pk}/decide/", {"decision": "approve"})
 ta = User.objects.get(username="ta1")
-check("H2 a Security & Compliance Officer can approve it", roles_mod.has_role(ta, "Academic Manager"))
+check("SR-24 a Security & Compliance Officer can approve it", roles_mod.has_role(ta, "Academic Manager"))
 
-# H3: an advisor (Reviewer for student1 only) cannot reach classmates' work
+# SR-07: an advisor (Reviewer for student1 only) cannot reach classmates' work
 r = student2.get("/")
-check("H1 a password reset logs the user out everywhere", r.status_code == 302)
+check("SR-22 a password reset logs the user out everywhere", r.status_code == 302)
 s2_sub = Submission.objects.create(assignment=assignment, student=s2, file_path=sub.file_path,
                                    original_name="s2.pdf", mime_type="application/pdf", sha256="0" * 64, size_bytes=1)
 advisor, *_ = login("advisor")
 r = advisor.get(f"/submissions/{s2_sub.pk}/download/")
-check("H3 an advisor cannot download a non-advisee's submission", r.status_code == 403)
+check("SR-07 an advisor cannot download a non-advisee's submission", r.status_code == 403)
 r = advisor.get(f"/assignments/{assignment.pk}/")
-check("H3 an advisor does not see a non-advisee's submission in the list", b"s2.pdf" not in r.content)
+check("SR-07 an advisor does not see a non-advisee's submission in the list", b"s2.pdf" not in r.content)
 
-# M4: a manager who marked a grade cannot approve a change to it
+# SR-08: a manager who marked a grade cannot approve a change to it
 sub202 = Submission.objects.create(assignment=Assignment.objects.get(module__code="CS202"),
                                    student=User.objects.get(username="student1"), file_path="submissions/x.pdf",
                                    original_name="x.pdf", mime_type="application/pdf", sha256="0" * 64, size_bytes=1)
@@ -245,7 +245,7 @@ change = GradeChange.objects.create(grade=g202, old_mark=50, new_mark=90, reason
 m1, *_ = login("manager1")
 m1.post(f"/grade-changes/{change.pk}/decide/", {"decision": "approve"})
 g202.refresh_from_db()
-check("M4 the original marker cannot approve a change to their own grade", g202.mark == 50)
+check("SR-08 the original marker cannot approve a change to their own grade", g202.mark == 50)
 
 # Replay: the same 2FA code cannot be used twice
 replay = Client()
@@ -261,7 +261,7 @@ check("2FA code replay is refused", r.status_code == 200 and b"Invalid code" in 
 r = registry.post(f"/accounts/registry/users/{s2.pk}/enrol/", {"module": "not-a-uuid"})
 check("A malformed ID gives 404 instead of a server error", r.status_code == 404)
 
-# M2: rewriting a row and recomputing a plain SHA-256 is still detected (keyed HMAC)
+# SR-16: rewriting a row and recomputing a plain SHA-256 is still detected (keyed HMAC)
 import hashlib  # noqa: E402
 
 AuditEvent.objects.filter(pk=first.pk).update(action="login_failed")   # undo earlier tamper test
@@ -269,7 +269,7 @@ ev = AuditEvent.objects.order_by("id")[1]
 fake = hashlib.sha256(b"forged").hexdigest()
 AuditEvent.objects.filter(pk=ev.pk).update(action="forged", row_hash=fake)
 ok, n = verify_chain()
-check("M2 forging a row without the HMAC key is detected", not ok)
+check("SR-16 forging a row without the HMAC key is detected", not ok)
 
 passed = sum(ok for _, ok in results)
 print(f"\n{passed}/{len(results)} checks passed")

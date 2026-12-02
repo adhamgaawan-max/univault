@@ -55,7 +55,7 @@ class UserRole(models.Model):
                                    on_delete=models.PROTECT, related_name="+")
     granted_at = models.DateTimeField(default=timezone.now)
     expires_at = models.DateTimeField(null=True, blank=True)   # time-limited roles (e.g. external examiners)
-    # Privileged roles only take effect once a Security & Compliance Officer approves them (two-person rule).
+    # privileged roles need a Security approval first (two-person rule)
     approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                     on_delete=models.PROTECT, related_name="+")
     approved_at = models.DateTimeField(null=True, blank=True)
@@ -83,7 +83,7 @@ class Consent(models.Model):
 
 
 class EncryptedTOTPDevice(ThrottlingMixin, Device):
-    """Authenticator-app (TOTP, RFC 6238) device whose secret is encrypted in the database (SR-02, SR-14)."""
+    """TOTP device (RFC 6238) with the secret stored encrypted (SR-02, SR-14)."""
     key = EncryptedTextField(default=random_hex)   # 20-byte secret as hex, stored encrypted
     last_t = models.BigIntegerField(default=-1)    # stops the same code being used twice
 
@@ -113,7 +113,7 @@ class EncryptedTOTPDevice(ThrottlingMixin, Device):
             totp.drift = offset
             t = totp.t()
             if t > self.last_t and totp.token() == token:
-                # Claim this time step atomically, so two requests with the same code cannot both succeed.
+                # claim this time step in one update, so the same code can't be used twice
                 claimed = EncryptedTOTPDevice.objects.filter(pk=self.pk, last_t__lt=t).update(last_t=t)
                 if not claimed:
                     self.throttle_increment()

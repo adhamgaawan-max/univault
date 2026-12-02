@@ -1,20 +1,6 @@
 #!/usr/bin/env bash
-# =============================================================================
-# UniVault - switch the ModSecurity WAF between blocking, detection-only and off
-#
-# Goes on the server as:  /usr/local/sbin/waf-mode   (root:root, mode 755)
-#   (installed by modsecurity/install-modsecurity-crs.sh)
-# Implements: WAF requirement - controlled way to run the SQL injection tests
-#             with the WAF in DetectionOnly/Off mode and then back in blocking mode.
-#
-# Usage:
-#   sudo waf-mode on       # SecRuleEngine On            (BLOCKING - normal mode)
-#   sudo waf-mode detect   # SecRuleEngine DetectionOnly (log only, never block)
-#   sudo waf-mode off      # SecRuleEngine Off           (WAF completely disabled)
-#   sudo waf-mode status   # show the current mode
-#
-# Always finish testing with:  sudo waf-mode on
-# =============================================================================
+# Switches the WAF between blocking, detection-only and off, for the WAF on/off tests (SR-20).
+# Installed as /usr/local/sbin/waf-mode. Usage: sudo waf-mode on | detect | off | status
 set -euo pipefail
 
 CONF="/etc/nginx/modsec/modsecurity.conf"

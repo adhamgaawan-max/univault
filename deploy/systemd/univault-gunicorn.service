@@ -1,27 +1,6 @@
-# =============================================================================
-# UniVault - Gunicorn application server (systemd service)
-#
-# Goes on the server as:  /etc/systemd/system/univault-gunicorn.service
-#   (root:root, mode 644), then:
-#     sudo systemctl daemon-reload
-#     sudo systemctl enable --now univault-gunicorn
-# Implements: least-privilege process isolation for the Django app (supports
-#   SR-15 secret handling via EnvironmentFile, and general OS hardening).
-#   Check the sandbox score for your report with:
-#     systemd-analyze security univault-gunicorn
-#
-# Requirements: "gunicorn" must be listed in requirements.txt (or installed
-# into /srv/univault/venv with pip).
-#
-# Why "Group=www-data"? Nginx runs as www-data and must be able to (a) connect
-# to the Gunicorn socket and (b) read uploaded files in protected_media for
-# X-Accel-Redirect. Running Gunicorn with primary group www-data makes the
-# socket and new uploads group-owned by www-data, while the runtime directory
-# (0750) and protected_media (2750) keep everybody else out. The secrets file
-# /etc/univault/univault.env (root:univault 640) is loaded by systemd. The univault
-# user can read it (it needs the secrets anyway), but Nginx (www-data) and other
-# users cannot.
-# =============================================================================
+# Gunicorn service for UniVault, sandboxed by systemd. Check with: systemd-analyze security univault-gunicorn
+# Group www-data lets Nginx use the socket and serve protected uploads; nobody else can read them.
+# Secrets come from /etc/univault/univault.env (root:univault, 640), which Nginx can't read.
 
 [Unit]
 Description=UniVault Django application (Gunicorn)

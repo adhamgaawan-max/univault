@@ -1,26 +1,7 @@
 #!/usr/bin/env bash
-# =============================================================================
-# UniVault - run Django "manage.py" commands safely on the server
-#
-# Goes on the server as:  /usr/local/sbin/univault-manage   (root:root, mode 755)
-# Implements: SR-15 (migrations run as the schema-owner role univault_migrate,
-#   the website itself only ever uses univault_app) and keeps secrets out of
-#   shell history and process lists.
-#
-# Usage (always with sudo):
-#   sudo univault-manage check --deploy
-#   sudo univault-manage collectstatic --noinput
-#   sudo univault-manage createsuperuser
-#   sudo univault-manage --migrate-role migrate        # asks for the univault_migrate password
-#   sudo univault-manage --migrate-role showmigrations
-#
-# What it does: loads /etc/univault/univault.env (same settings as the running
-# site), optionally swaps the database login to univault_migrate, then runs
-# manage.py as the unprivileged "univault" user (never as root).
-#
-# Assumption: the Django settings read the database login from the DB_USER and
-# DB_PASSWORD environment variables (as listed in univault.env.example).
-# =============================================================================
+# Runs manage.py on the server as the univault user, with the settings from /etc/univault/univault.env.
+# --migrate-role switches to the univault_migrate database role for migrations (SR-15).
+# Usage: sudo univault-manage check --deploy   |   sudo univault-manage --migrate-role migrate
 set -euo pipefail
 
 APP_DIR="/srv/univault/app"

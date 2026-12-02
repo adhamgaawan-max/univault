@@ -3,7 +3,7 @@ from django import forms
 
 from .models import Announcement, Assignment, Grade, Module, Programme
 
-# SR-10: only these simple tags survive; everything else (scripts, event handlers, styles) is removed.
+# SR-10: only these tags are kept, everything else is removed
 SAFE_TAGS = {"p", "br", "strong", "em", "ul", "ol", "li", "a"}
 SAFE_ATTRIBUTES = {"a": {"href"}}
 

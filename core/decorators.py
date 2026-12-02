@@ -7,7 +7,7 @@ from .roles import has_role
 
 
 def role_required(*role_names):
-    """Deny by default (SR-07): the view runs only for logged-in users holding one of these roles."""
+    """Deny by default (SR-07): only logged-in users with one of these roles get in."""
     def decorator(view):
         @login_required
         @wraps(view)

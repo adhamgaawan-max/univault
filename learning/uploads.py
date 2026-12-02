@@ -1,11 +1,4 @@
-"""Secure file uploads and downloads (SR-13).
-
-- Only allowed file types, checked on the file's real content (its signature), not just its name.
-- At most 20 MB.
-- Saved under a random name in a folder outside the web root, so a file can never run as code
-  or be fetched directly.
-- Downloaded only through a view that checks permissions, as an attachment.
-"""
+"""Secure uploads and downloads (SR-13): file type checked on content, 20 MB limit, random names outside the web root."""
 import hashlib
 import uuid
 from pathlib import Path

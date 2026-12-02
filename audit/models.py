@@ -7,20 +7,13 @@ from django.db import connection, models, transaction
 from django.utils import timezone
 
 GENESIS = "0" * 64
-AUDIT_LOCK_ID = 727001   # any fixed number; identifies the audit log's advisory lock in PostgreSQL
+AUDIT_LOCK_ID = 727001   # fixed id for the audit log's advisory lock
 
 
 class AuditEvent(models.Model):
-    """Append-only, hash-chained audit log (SR-16).
-
-    Each row stores the previous row's hash and an HMAC-SHA256 of its own contents, keyed with
-    AUDIT_HMAC_KEY from the environment file. Editing or deleting an earlier row breaks the chain,
-    which verify_chain() detects, and because the key is not in the database, someone with database
-    access alone cannot recompute valid hashes. On the server, the app's database role can only
-    INSERT and SELECT on this table.
-    """
+    """Append-only audit log with an HMAC hash chain (SR-16). The HMAC key is not in the database."""
     timestamp = models.DateTimeField(default=timezone.now)
-    # PROTECT: deleting a user must never rewrite audit rows (accounts are deactivated instead).
+    # PROTECT: deleting a user must not touch audit rows
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT)
     actor_label = models.CharField(max_length=150, blank=True)   # kept even if the account is renamed
     actor_ip = models.GenericIPAddressField(null=True, blank=True)
@@ -47,8 +40,7 @@ class AuditEvent(models.Model):
         if self.pk is not None:
             raise PermissionError("Audit events cannot be changed.")
         with transaction.atomic():
-            # Serialise writers so two events never take the same previous hash. An advisory lock
-            # needs no UPDATE right (unlike SELECT ... FOR UPDATE), so the app role stays insert-only.
+            # advisory lock so two writers never get the same previous hash (it needs no UPDATE right)
             if connection.vendor == "postgresql":
                 with connection.cursor() as cur:
                     cur.execute("SELECT pg_advisory_xact_lock(%s)", [AUDIT_LOCK_ID])

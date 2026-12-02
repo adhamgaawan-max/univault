@@ -8,12 +8,7 @@ logger = logging.getLogger("univault")
 
 
 def client_ip(request):
-    """The client's IP address, used by the audit log and by the login lockout (AXES_CLIENT_IP_CALLABLE).
-
-    Behind Nginx every request arrives from the proxy, so the real address is taken from X-Real-IP,
-    which Nginx always overwrites. That header is only trusted when TRUST_PROXY_HEADERS is set;
-    without a proxy in front, a client could fake it to dodge the IP lockout.
-    """
+    """Client IP for the audit log and lockout. Behind Nginx it comes from X-Real-IP (only if TRUST_PROXY_HEADERS is on)."""
     if request is None:
         return None
     if settings.TRUST_PROXY_HEADERS and request.META.get("HTTP_X_REAL_IP"):

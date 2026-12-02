@@ -1,8 +1,4 @@
-"""Encrypted model field (SR-14).
-
-Values are encrypted with Fernet (AES in CBC mode plus an HMAC) using FIELD_ENCRYPTION_KEY, which is
-held in the environment file and never in the database, so a copied database shows only ciphertext.
-"""
+"""Encrypted model field (SR-14). The key is in the environment file, not in the database."""
 from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
 from django.db import models
@@ -25,5 +21,5 @@ class EncryptedTextField(models.TextField):
         try:
             return _fernet().decrypt(value.encode()).decode()
         except InvalidToken as exc:
-            # Fail loudly: returning a placeholder would let a later save overwrite the real data.
+            # raise instead of returning a placeholder, so bad data is never saved back
             raise ValueError("Encrypted field could not be decrypted (wrong FIELD_ENCRYPTION_KEY?)") from exc

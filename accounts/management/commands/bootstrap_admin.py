@@ -1,9 +1,4 @@
-"""Creates the very first staff accounts on a new server.
-
-Privileged roles normally need a second person's approval, which is impossible before anyone exists.
-This command is run by the server operator from an SSH session (already a trusted, logged action), so
-the roles it creates are approved straight away and the action is written to the audit log.
-"""
+"""Creates the first staff accounts on a new server. It is run over SSH, so these roles start approved."""
 from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError

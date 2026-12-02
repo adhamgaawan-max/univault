@@ -6,16 +6,12 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import reverse
 
-# Pages a logged-in user may reach before finishing 2FA, consent or a forced password change.
+# pages allowed before 2FA, consent or a forced password change
 OPEN_PREFIXES = ("/static/", "/catalogue/", "/policies/", "/accounts/login/", "/accounts/logout/")
 
 
 class AbsoluteSessionTimeoutMiddleware:
-    """SR-05: a session ends after 8 hours in total, even if the user stays active.
-
-    The 30-minute idle timeout is handled by SESSION_COOKIE_AGE with SESSION_SAVE_EVERY_REQUEST.
-    Both are checked on the server, so an old cookie stops working even if a browser keeps it.
-    """
+    """SR-05: log the user out after 8 hours in total. The 30-minute idle timeout is SESSION_COOKIE_AGE."""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -34,8 +30,7 @@ class AbsoluteSessionTimeoutMiddleware:
 
 
 class SecurityGateMiddleware:
-    """Makes every logged-in user complete, in order: 2FA set-up or check (SR-02), a forced password
-    change after a reset (SR-22), and acceptance of the acceptable use policy and privacy notice."""
+    """Makes logged-in users finish 2FA (SR-02), a forced password change (SR-22) and the policy consent first."""
 
     def __init__(self, get_response):
         self.get_response = get_response

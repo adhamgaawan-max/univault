@@ -118,7 +118,7 @@ def assignment_detail(request, assignment_id):
         context["deadline"] = assignment.deadline_for(request.user)
         context["form"] = SubmissionForm()
     subs = assignment.submissions.select_related("student").order_by("student__username", "-submitted_at")
-    if not full_view:   # Reviewers see only submissions inside their own scope (module or advisee)
+    if not full_view:   # reviewers only see submissions in their own scope
         subs = [s for s in subs if r.reviewer_can_see_submission(request.user, s)]
     if subs:
         visible = set(r.grades_for(request.user).filter(submission__assignment=assignment).values_list("pk", flat=True))
@@ -166,7 +166,7 @@ def submission_download(request, submission_id):
     return protected_download(sub.file_path, sub.original_name)
 
 
-# ---------- Grades: enter (teaching), approve and release (manager), view (scoped) ----------
+# ---------- Grades ----------
 @login_required
 def mark(request, submission_id):
     sub = get_object_or_404(Submission, pk=submission_id)
@@ -269,7 +269,7 @@ def grade_change_decide(request, change_id):
         if approve:
             change.approved_by = request.user
             grade.mark = change.new_mark
-            # SR-08: a changed mark goes back to "approved" and must be released again by a manager.
+            # SR-08: a changed mark has to be released again
             grade.status = Grade.APPROVED
             grade.approved_by = request.user
             grade.released_by = None
@@ -348,7 +348,7 @@ def post_delete(request, post_id):
     return redirect("learning:thread_detail", thread_id=post.thread_id)
 
 
-# ---------- Academic Manager: modules and staff within their scope ----------
+# ---------- Academic Manager ----------
 def _managed_programmes(user):
     q = Q(pk__in=[])
     for role in r.scopes(user, r.MANAGER):

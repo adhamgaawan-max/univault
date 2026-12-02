@@ -88,7 +88,7 @@ def otp_verify(request):
         if allowed and device.verify_token(form.cleaned_data["token"]):
             otp_login(request, device)
             log_event(request, "login_2fa_ok", device)
-            # Only follow "next" if it points back into UniVault (prevents open redirects to phishing sites).
+            # only follow "next" if it stays inside UniVault (no open redirect)
             target = request.GET.get("next", "")
             if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()},
                                                    require_https=request.is_secure()):
@@ -131,7 +131,7 @@ def consent(request):
     return render(request, "accounts/consent.html", {"form": form})
 
 
-# ---------- Registry Staff: student accounts, enrolment, resets, extensions ----------
+# ---------- Registry Staff ----------
 def _find_user(request):
     form = UserSearchForm(request.GET or None)
     results = []
@@ -179,11 +179,7 @@ def registry_user(request, user_id):
 @require_POST
 @never_cache
 def registry_action(request, user_id, action):
-    """Unlock, reset a password or reset 2FA, after an ID-card check (SR-22).
-
-    Registry cannot touch privileged accounts (those go to the Security & Compliance Officer),
-    and one person cannot reset both login factors of the same account (two-person rule).
-    """
+    """Unlock, reset password or reset 2FA after an ID check (SR-22). Privileged accounts are refused."""
     target = get_or_404(User, user_id)
     if action not in ("unlock", "reset_password", "reset_2fa"):
         raise Http404
@@ -240,7 +236,7 @@ def grant_extension(request, user_id):
     return redirect("accounts:registry_user", user_id=target.pk)
 
 
-# ---------- System Administrator: staff accounts and roles (no access to grades) ----------
+# ---------- System Administrator ----------
 @role_required(r.SYSADMIN)
 def sysadmin_home(request):
     form, results = _find_user(request)

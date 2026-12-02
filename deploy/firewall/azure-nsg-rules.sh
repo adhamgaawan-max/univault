@@ -1,21 +1,6 @@
 #!/usr/bin/env bash
-# =============================================================================
-# UniVault - Azure Network Security Group (NSG) rules, as Azure CLI commands
-#
-# Where to run: Azure Cloud Shell (Bash) in the Azure portal (the ">_" icon at
-#   the top), or any machine with the Azure CLI logged in ("az login").
-#   This is NOT run on the VM itself.
-# Implements: SR-20 (cloud firewall: only 80/443 public, SSH only from admin IP,
-#   everything else denied).
-#
-# PLACEHOLDERS - fill these in before running:
-#   RESOURCE_GROUP  the resource group you created the VM in
-#   NSG_NAME        the VM's NSG (the portal normally names it "<vm-name>-nsg";
-#                   list them with: az network nsg list -o table)
-#   ADMIN_IP        your own public IPv4 address (e.g. 203.0.113.25)
-#
-# Usage:  bash azure-nsg-rules.sh
-# =============================================================================
+# Azure NSG rules (SR-20): only 80 and 443 open to everyone, SSH only from the admin IP, everything else denied.
+# Run in Azure Cloud Shell after filling in RESOURCE_GROUP, NSG_NAME and ADMIN_IP below. Update ADMIN_IP when your IP changes.
 set -euo pipefail
 
 RESOURCE_GROUP="YOUR_RESOURCE_GROUP"   # PLACEHOLDER

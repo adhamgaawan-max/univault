@@ -1,18 +1,6 @@
 #!/usr/bin/env bash
-# =============================================================================
-# UniVault - daily backup of uploaded files (materials and submissions)
-#
-# Goes on the server as:  /usr/local/sbin/univault-media-backup.sh  (root:root, 755)
-# Run by:                 univault-media-backup.service (as the "univault" user, which owns
-#                         the uploads), triggered daily by univault-media-backup.timer.
-# Implements: SR-23 (the database backup alone does not include uploaded coursework).
-#
-# Output:  /var/backups/univault-media/media-YYYYmmdd-HHMMSS.tar.gz  (mode 600) + .sha256
-# Retention: 14 days. The weekly copy off the server (see DEPLOY.md) must include this folder too.
-#
-# The backup directory must exist and belong to univault:
-#   sudo install -d -o univault -g univault -m 700 /var/backups/univault-media
-# =============================================================================
+# Daily backup of uploaded files (SR-23). Installed as /usr/local/sbin/univault-media-backup.sh, run as the univault user.
+# Archives go to /var/backups/univault-media (mode 600, kept 14 days).
 set -Eeuo pipefail
 umask 077
 

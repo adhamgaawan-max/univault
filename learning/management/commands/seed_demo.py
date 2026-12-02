@@ -1,8 +1,6 @@
-"""Demo data and test accounts for local testing and the presentation.
+"""Demo data with one test account per role, for local testing only (it refuses to run when DEBUG is off).
 
-Every account gets a random password, written only to demo_credentials.local.txt (ignored by Git).
-With --totp, each account also gets a confirmed authenticator secret, written to the same file, so
-it can be added to an authenticator app manually. Never run this on the production server.
+Passwords (and TOTP secrets with --totp) are written to demo_credentials.local.txt, which Git ignores.
 """
 import base64
 import secrets

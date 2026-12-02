@@ -1,8 +1,4 @@
-# =============================================================================
-# UniVault - uploaded files backup service (SR-23)
-# Goes on the server as: /etc/systemd/system/univault-media-backup.service
-# Runs /usr/local/sbin/univault-media-backup.sh as the univault user (owner of the uploads).
-# =============================================================================
+# Uploaded files backup job (SR-23), run as the univault user, which owns the uploads.
 [Unit]
 Description=UniVault daily backup of uploaded files
 After=local-fs.target

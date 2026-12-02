@@ -1,4 +1,4 @@
-"""Account recovery actions shared by Registry Staff and the Security & Compliance Officer (SR-22)."""
+"""Account recovery actions for Registry Staff and Security (SR-22)."""
 import secrets
 import string
 from datetime import timedelta
@@ -26,7 +26,7 @@ def make_temporary_password():
 
 
 def is_privileged_account(user):
-    """True if the user holds (or has requested) a privileged role. Such accounts are reset by Security."""
+    """True if the user has (or has requested) a privileged role."""
     return user.roles.filter(role__name__in=r.PRIVILEGED_ROLES).exists()
 
 
@@ -38,11 +38,9 @@ def end_sessions(user):
 
 
 def check_reset_allowed(request, target, action):
-    """Returns an error message, or None if the reset may go ahead.
+    """Returns an error message, or None if the reset is allowed.
 
-    - Nobody resets their own account this way.
-    - One person may not reset both the password and the 2FA of the same account within 24 hours:
-      doing both would let a single staff member take the account over, so a second person must do the other.
+    Nobody resets their own account, and one person can't reset both login factors of an account within 24 hours.
     """
     if target == request.user:
         return "You cannot reset your own account."
@@ -55,7 +53,7 @@ def check_reset_allowed(request, target, action):
 
 
 def perform_reset(request, target, action):
-    """Runs one recovery action. Returns the temporary password for a password reset, otherwise None."""
+    """Runs one recovery action. Returns the temporary password for a password reset."""
     if action == "unlock":
         axes_reset(username=target.username)   # clears the failed-login lockout only, never a deactivation
         log_event(request, "account_unlocked", target)

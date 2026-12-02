@@ -1,24 +1,7 @@
 #!/usr/bin/env bash
-# =============================================================================
-# UniVault - install ModSecurity v3 for Nginx + OWASP Core Rule Set 4
-#
-# Run on the server (from the cloned repo):
-#   sudo bash /srv/univault/app/deploy/modsecurity/install-modsecurity-crs.sh
-#   (optional: sudo CRS_VERSION=4.x.y bash .../install-modsecurity-crs.sh)
-# Installs to: /etc/nginx/modsec/ (modsecurity.conf, main.conf, overrides,
-#              coreruleset-<version>/ + "coreruleset" symlink),
-#              /var/log/modsecurity/, /etc/logrotate.d/modsecurity,
-#              /usr/local/sbin/waf-mode
-# Implements: WAF requirement (ModSecurity v3 + OWASP CRS 4, blocking mode).
-#
-# What it does NOT do: enable ModSecurity in a site. That is done by the
-# "modsecurity on;" lines in /etc/nginx/sites-available/univault. After running
-# this script, install that site config and run: sudo nginx -t
-#
-# CRS version: CHECK https://github.com/coreruleset/coreruleset/releases and
-# set CRS_VERSION to the newest 4.x release. The default below is just a known
-# 4.x release at the time of writing - it is NOT guaranteed to be the latest.
-# =============================================================================
+# Installs ModSecurity v3 for Nginx and the OWASP Core Rule Set (WAF, SR-20).
+# Run on the server: sudo CRS_VERSION=4.8.0 bash deploy/modsecurity/install-modsecurity-crs.sh
+# 4.8.0 is used because Ubuntu 24.04's libmodsecurity 3.0.12 can't load the newer 4.2x rule files.
 set -Eeuo pipefail
 
 CRS_VERSION="${CRS_VERSION:-4.8.0}"

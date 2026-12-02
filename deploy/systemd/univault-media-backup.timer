@@ -1,8 +1,4 @@
-# =============================================================================
-# UniVault - daily timer for the uploaded files backup (SR-23)
-# Goes on the server as: /etc/systemd/system/univault-media-backup.timer
-# Enable with: sudo systemctl enable --now univault-media-backup.timer
-# =============================================================================
+# Daily trigger for the uploaded files backup (SR-23). Enable with: sudo systemctl enable --now univault-media-backup.timer
 [Unit]
 Description=Run the UniVault uploads backup daily
 

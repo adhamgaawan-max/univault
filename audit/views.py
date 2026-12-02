@@ -98,7 +98,7 @@ def unlock_account(request, user_id):
 @require_POST
 @never_cache
 def privileged_reset(request, user_id, action):
-    """Password or 2FA reset for privileged accounts, which Registry Staff are not allowed to reset."""
+    """Password or 2FA reset for privileged accounts (Registry can't reset these)."""
     target = get_or_404(User, user_id)
     if action not in ("reset_password", "reset_2fa") or not is_privileged_account(target):
         raise Http404
@@ -119,7 +119,7 @@ def privileged_reset(request, user_id, action):
 
 @role_required(r.SECURITY)
 def pending_roles(request):
-    """Privileged role assignments waiting for a second person's approval (stops self-escalation)."""
+    """Privileged roles waiting for a second person's approval."""
     pending = (UserRole.objects.filter(role__name__in=r.PRIVILEGED_ROLES, approved_at__isnull=True)
                .select_related("user", "role", "granted_by").order_by("granted_at"))
     return render(request, "audit/pending_roles.html", {"pending": pending})

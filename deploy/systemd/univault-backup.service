@@ -1,14 +1,4 @@
-# =============================================================================
-# UniVault - database backup job (systemd service, started by the timer)
-#
-# Goes on the server as:  /etc/systemd/system/univault-backup.service
-#   (root:root, mode 644)
-# Started by:             /etc/systemd/system/univault-backup.timer (daily)
-# Manual run:             sudo systemctl start univault-backup.service
-# Check result:           systemctl status univault-backup.service
-#                         journalctl -u univault-backup.service
-# Implements: SR-23 (automated daily backups).
-# =============================================================================
+# Database backup job (SR-23), started daily by univault-backup.timer. Manual run: sudo systemctl start univault-backup.service
 
 [Unit]
 Description=UniVault PostgreSQL backup (pg_dump)

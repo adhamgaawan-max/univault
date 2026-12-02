@@ -8,7 +8,7 @@ from .services import client_ip, log_event
 
 @receiver(user_logged_in)
 def on_login(sender, request, user, **kwargs):
-    # Keep the previous login for the "last login" display on the dashboard.
+    # keep the previous login for the home page
     user.previous_login_at = user.last_login
     user.previous_login_ip = user.last_login_ip
     user.last_login_ip = client_ip(request)

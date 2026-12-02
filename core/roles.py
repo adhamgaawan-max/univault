@@ -1,8 +1,4 @@
-"""Roles and scope checks (SR-07: deny by default, role and scope checked for every record).
-
-A user's roles come from UserRole rows (each linked to a Django Group). A role only counts while
-it has not expired. Scope rules decide which modules and grades each role can reach.
-"""
+"""Roles and scope checks (SR-07). Anything not allowed here is denied."""
 from django.db.models import Q
 
 SYSADMIN = "System Administrator"
@@ -112,7 +108,7 @@ def advisee_ids(user):
 
 
 def reviewer_can_see_submission(user, submission):
-    """A Reviewer sees a submission only through a module scope, or if it belongs to one of their advisees."""
+    """Reviewers see a submission only through a module scope or if it belongs to one of their advisees."""
     from learning.models import Module
 
     if not has_role(user, REVIEWER):
@@ -123,7 +119,7 @@ def reviewer_can_see_submission(user, submission):
 
 
 def grades_for(user):
-    """Grades the user may see: students only their own released grades; staff within their scope."""
+    """Students see their own released grades; staff see grades within their scope."""
     from learning.models import Grade
 
     if not user.is_authenticated:

@@ -161,7 +161,7 @@ class Grade(UUIDModel):
 
 
 class GradeChange(UUIDModel):
-    """Append-only history of mark changes; a change made after approval needs a manager's approval."""
+    """History of mark changes; a change after approval needs a manager's approval."""
     grade = models.ForeignKey(Grade, on_delete=models.CASCADE, related_name="changes")
     old_mark = models.PositiveSmallIntegerField()
     new_mark = models.PositiveSmallIntegerField()

@@ -1,24 +1,6 @@
 #!/usr/bin/env bash
-# =============================================================================
-# UniVault - daily PostgreSQL backup (pg_dump, custom format)
-#
-# Goes on the server as:  /usr/local/sbin/univault-backup.sh  (root:root, 755)
-# Run by:                 univault-backup.service (as the "postgres" user),
-#                         triggered daily by univault-backup.timer.
-#                         Manual run:  sudo systemctl start univault-backup.service
-# Implements: SR-23 (daily backups, 14-day retention, private permissions, logged).
-#
-# Output:  /var/backups/univault/univault-YYYYmmdd-HHMMSS.dump  (mode 600)
-#          + .sha256 checksum file (mode 600)
-# Log:     /var/log/univault-backup/backup.log  and the systemd journal
-#          (journalctl -u univault-backup.service)
-#
-# The backup directory must exist and belong to postgres:
-#   sudo install -d -o postgres -g postgres -m 700 /var/backups/univault
-#
-# Remember: some fields are encrypted with FIELD_ENCRYPTION_KEY. That key is
-# NOT in the dump - keep it safely elsewhere or a restore is useless.
-# =============================================================================
+# Daily PostgreSQL backup (SR-23). Installed as /usr/local/sbin/univault-backup.sh and run by univault-backup.timer.
+# Dumps go to /var/backups/univault (mode 600, kept 14 days). FIELD_ENCRYPTION_KEY is not in the dump, so keep it safe separately.
 set -Eeuo pipefail
 umask 077          # every file this script creates is private (600)
 

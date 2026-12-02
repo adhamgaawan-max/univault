@@ -1,10 +1,4 @@
-"""
-UniVault settings.
-
-Secrets and environment-specific values come from environment variables. For local development
-they can be placed in a .env file next to manage.py (never committed). On the server they come
-from /etc/univault/univault.env (see deploy/).
-"""
+"""UniVault settings. Secrets come from environment variables (.env locally, /etc/univault/univault.env on the server)."""
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -86,7 +80,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "univault.wsgi.application"
 
-# ---------- Database (SR-15: PostgreSQL on localhost in production; SQLite for local development) ----------
+# ---------- Database (SR-15) ----------
 if os.environ.get("DB_ENGINE", "sqlite") == "postgresql":
     DATABASES = {
         "default": {
@@ -142,7 +136,7 @@ CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = env_bool("DJANGO_SECURE_COOKIES", not DEBUG)
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 
-# ---------- HTTPS and headers (SR-12; Nginx terminates TLS in production) ----------
+# ---------- HTTPS and headers (SR-12) ----------
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SSL_REDIRECT", not DEBUG)
 SECURE_HSTS_SECONDS = 0 if DEBUG else 31536000
@@ -150,7 +144,7 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
-# HSTS preload lists only accept domains you own outright; an *.cloudapp.azure.com name cannot be preloaded.
+# HSTS preload isn't possible for a *.cloudapp.azure.com name
 SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
 # SR-10: Content Security Policy, no inline scripts
@@ -201,7 +195,7 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = Path(os.environ.get("STATIC_ROOT", BASE_DIR / "staticfiles"))
 
-# ---------- Logging: warnings and security events to the console (journald on the server) ----------
+# ---------- Logging ----------
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

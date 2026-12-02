@@ -1,13 +1,5 @@
-# =============================================================================
-# UniVault - log rotation for the ModSecurity audit log
-#
-# Goes on the server as:  /etc/logrotate.d/modsecurity   (root:root, mode 644)
-#   (installed by modsecurity/install-modsecurity-crs.sh)
-# Implements: WAF requirement (audit log kept, but cannot fill the disk).
-#
-# copytruncate is used because ModSecurity keeps the log file open and does
-# not reopen it when Nginx receives the usual log-rotation signal.
-# =============================================================================
+# Log rotation for the ModSecurity audit log. Installed as /etc/logrotate.d/modsecurity.
+# copytruncate is needed because ModSecurity keeps the log file open.
 /var/log/modsecurity/*.log {
     daily
     rotate 14
